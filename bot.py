@@ -7,10 +7,10 @@ Long-only, defined-risk options across two venues:
   * US listed SPY options (NYSE regular session) - one small ATM call a day,
     closed before the session ends, so the window carries a US listed fill.
 
-Sizing is premium-based: about 0.6% of equity per position, hard cap 2% of
+Sizing is premium-based: about 0.4% of equity per position, hard cap 2% of
 equity premium and 25% of equity per order, at most 3 open positions.
-Exits: take-profit +40% of premium, stop-loss -35%, trailing lock after
-+25%, max hold 24h (crypto) / same-session (US), 3h cooldown per underlying,
+Exits: take-profit +30% of premium, stop-loss -25%, trailing lock after
++20% (floor +8%), max hold 24h (crypto) / same-session (US), 6h cooldown,
 daily profit lock / loss stop. A small fill-guarantee trade fires if no fill
 has happened for 12 hours (15 minutes for the very first fill).
 
@@ -52,20 +52,21 @@ CRYPTO = {
 EXPIRIES = [("1JAN27", "2027-01-01"), ("8JAN27", "2027-01-08"),
             ("29JAN27", "2027-01-29")]
 MAX_POSITIONS = 3
-PREMIUM_TARGET = 600.0        # ~0.6% of $100k equity
+PREMIUM_TARGET = 400.0        # ~0.4% of $100k equity; MPPM(gamma=10)
+                              # punishes variance, so size down vs 0.6%
 PREMIUM_CAP_FRAC = 0.02       # never pay more than 2% of equity premium
 ORDER_CAP_FRAC = 0.25         # competition rule: one order <= 25% equity
-GUARANTEE_PREMIUM = 300.0
-TP_PCT = 0.40
-SL_PCT = -0.35
-TRAIL_ARM = 0.25              # arm trailing lock at +25% premium
-TRAIL_FLOOR = 0.10            # exit if it retraces to +10%
+GUARANTEE_PREMIUM = 200.0
+TP_PCT = 0.30                 # bank gains early; theta eats slow winners
+SL_PCT = -0.25                # cut losers before premium decay compounds
+TRAIL_ARM = 0.20              # arm trailing lock at +20% premium
+TRAIL_FLOOR = 0.08            # exit if it retraces to +8%: profit locked
 MAX_HOLD_S = 24 * 3600
-COOLDOWN_S = 3 * 3600
-DAILY_LOCK = 400.0
-DAILY_STOP = -300.0
+COOLDOWN_S = 6 * 3600         # fewer, better entries; still >=10 fills/week
+DAILY_LOCK = 300.0            # a good day is banked, not given back
+DAILY_STOP = -200.0
 CYCLE_S = 120
-US_LIMIT_PRICE = "20"         # 1 SPY contract, max $2,000 premium = 2% equity
+US_LIMIT_PRICE = "12"         # 1 SPY contract, max $1,200 premium = 1.2%
 NYSE_HOLIDAYS = {"2027-01-01"}
 
 
